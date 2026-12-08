@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0a1330">
+<title>Qorbobo sovg'asi</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg1:#07102a; --bg2:#12306a; --bg3:#1d4a8a;
+  --card:rgba(255,255,255,.08); --card-b:rgba(255,255,255,.16);
+  --txt:#f3f7ff; --mute:#a9bbe0; --gold:#ffc83d; --red:#f0505f; --green:#2fbf8a;
+  --nav-h:74px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg1);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#sky{position:fixed;inset:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%);z-index:0}
+.star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.3)}}
+.moon{position:absolute;top:calc(env(safe-area-inset-top,0px) + 54px);right:22px;width:54px;height:54px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#fffdf0,#ffe9a8 70%);box-shadow:0 0 40px 10px rgba(255,233,168,.35);animation:glow 5s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 60px 18px rgba(255,233,168,.5)}}
+#snow{position:fixed;inset:0;z-index:1;pointer-events:none}
+
+#app{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column}
+#panels{position:relative;flex:1;min-height:0}
+.panel{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 18px);
+  opacity:0;transform:translateY(18px) scale(.98);pointer-events:none;transition:opacity .35s,transform .35s;-webkit-overflow-scrolling:touch}
+.panel.active{opacity:1;transform:none;pointer-events:auto}
+h1{font-size:22px;font-weight:800;letter-spacing:.2px}
+.sub{color:var(--mute);font-size:14px;margin-top:2px}
+.card{background:var(--card);border:1px solid var(--card-b);border-radius:22px;padding:16px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);margin-top:14px}
+.row{display:flex;align-items:center;gap:12px}
+
+/* ---------- Bosh: sahna ---------- */
+.scene{position:relative;height:210px;margin-top:12px;border-radius:26px;overflow:hidden;border:1px solid var(--card-b);
+  background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.1))}
+.scene svg.land{position:absolute;left:0;bottom:0;width:100%;height:100%}
+.sleigh{position:absolute;top:26px;left:0;width:150px;animation:fly 13s linear infinite;filter:drop-shadow(0 0 10px rgba(255,200,61,.55))}
+.sleigh svg{width:100%;animation:bob 1.6s ease-in-out infinite}
+@keyframes fly{0%{transform:translateX(-170px)}100%{transform:translateX(calc(100vw))}}
+@keyframes bob{50%{transform:translateY(-7px) rotate(-1.5deg)}}
+.win{animation:flick 2.4s ease-in-out infinite}
+.win:nth-of-type(2n){animation-delay:.8s}
+@keyframes flick{0%,100%{opacity:1}45%{opacity:.55}60%{opacity:.9}}
+.smoke{animation:smoke 4s ease-out infinite;transform-origin:center;opacity:0}
+.smoke:nth-of-type(2){animation-delay:1.3s}.smoke:nth-of-type(3){animation-delay:2.6s}
+@keyframes smoke{0%{opacity:.7;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(14px,-46px) scale(1.7)}}
+.lights circle{animation:lt 1.4s ease-in-out infinite}
+.lights circle:nth-child(3n+1){fill:#ff5a6a}.lights circle:nth-child(3n+2){fill:#ffd23d;animation-delay:.45s}.lights circle:nth-child(3n){fill:#5ad7ff;animation-delay:.9s}
+@keyframes lt{0%,100%{opacity:.3}50%{opacity:1}}
+
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.cell{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:1px solid var(--card-b);border-radius:16px;text-align:center;padding:12px 0 9px}
+.cell b{display:block;font-size:30px;font-variant-numeric:tabular-nums;font-weight:800;color:var(--gold)}
+.cell b.tick{animation:tick .35s}
+@keyframes tick{0%{transform:translateY(-10px);opacity:0}100%{transform:none;opacity:1}}
+.cell span{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.8px}
+.bar{height:10px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#2fbf8a,#ffc83d,#f0505f);transition:width 1.2s cubic-bezier(.2,.8,.2,1);position:relative;overflow:hidden}
+.bar i:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-100%);animation:shine 2.2s infinite}
+@keyframes shine{to{transform:translateX(100%)}}
+.task{font-size:15px;line-height:1.45}
+.pill{display:inline-block;font-size:12px;font-weight:700;color:#3a2a00;background:var(--gold);padding:4px 10px;border-radius:20px;margin-bottom:8px}
+
+/* ---------- Sovg'a ---------- */
+.gwrap{position:relative;height:270px;display:flex;align-items:center;justify-content:center;margin-top:10px}
+.rays{position:absolute;width:300px;height:300px;border-radius:50%;opacity:0;transition:opacity .5s;
+  background:repeating-conic-gradient(from 0deg,rgba(255,200,61,.34) 0 10deg,transparent 10deg 20deg);
+  -webkit-mask:radial-gradient(circle,#000 25%,transparent 70%);mask:radial-gradient(circle,#000 25%,transparent 70%);animation:spin 9s linear infinite}
+.opened .rays{opacity:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.box{position:relative;width:140px;height:140px;cursor:pointer;animation:idle 2.4s ease-in-out infinite}
+@keyframes idle{50%{transform:translateY(-8px)}}
+.box.shake{animation:shake .6s}
+@keyframes shake{0%,100%{transform:rotate(0)}15%{transform:rotate(-9deg)}30%{transform:rotate(8deg)}45%{transform:rotate(-7deg)}60%{transform:rotate(6deg)}80%{transform:rotate(-3deg)}}
+.bbody{position:absolute;left:10px;right:10px;bottom:0;height:92px;border-radius:6px 6px 12px 12px;background:linear-gradient(135deg,#ff5d6c,#c92c44);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.bbody:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:22px;margin-left:-11px;background:linear-gradient(90deg,#ffd75a,#ffb81f)}
+.lid{position:absolute;left:0;right:0;top:20px;height:36px;border-radius:9px;background:linear-gradient(135deg,#ff7482,#d63350);transition:transform .7s cubic-bezier(.3,1.4,.5,1),opacity .6s .5s;box-shadow:0 6px 12px rgba(0,0,0,.25);z-index:2}
+.lid:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:22px;margin-left:-11px;background:linear-gradient(90deg,#ffd75a,#ffb81f)}
+.lid:after{content:"";position:absolute;left:50%;top:-24px;width:46px;height:30px;margin-left:-23px;border-radius:50% 50% 8px 8px;
+  background:radial-gradient(circle at 50% 80%,#ffd75a 0 8px,transparent 9px),linear-gradient(90deg,#ffb81f,#ffd75a,#ffb81f);clip-path:polygon(0 100%,0 20%,30% 0,50% 40%,70% 0,100% 20%,100% 100%)}
+.opened .lid{transform:translateY(-110px) rotate(-22deg);opacity:0}
+.opened .box{animation:none}
+.gcard{margin-top:6px;text-align:center;transform:translateY(24px) scale(.92);opacity:0;transition:.55s cubic-bezier(.2,1.3,.4,1)}
+.gcard.show{transform:none;opacity:1}
+.gcard .em{font-size:54px;display:block;animation:pop .7s}
+@keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25) rotate(8deg)}100%{transform:scale(1)}}
+.gcard h2{font-size:20px;margin:6px 0 4px}
+.gcard p{color:var(--mute);font-size:15px;line-height:1.45}
+.r-oddiy{background:#9fb5d9;color:#10213f}.r-noyob{background:#6ee2ff;color:#04334a}.r-oltin{background:var(--gold);color:#3a2a00}
+.pill.r{margin-bottom:6px}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:14px;font-size:16px;font-weight:800;color:#3a2a00;
+  background:linear-gradient(180deg,#ffd75a,#ffb81f);box-shadow:0 8px 20px rgba(255,184,31,.35);cursor:pointer;transition:transform .15s}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:var(--card);color:var(--txt);box-shadow:none;border:1px solid var(--card-b)}
+.btn[disabled]{opacity:.55}
+#confetti{position:fixed;inset:0;z-index:5;pointer-events:none}
+
+/* ---------- O'yin ---------- */
+#panel-game{padding:0;overflow:hidden}
+#gcanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;justify-content:space-between;padding:0 16px;font-weight:800;pointer-events:none}
+.hud div{background:rgba(0,0,0,.28);padding:7px 13px;border-radius:14px;font-size:16px;backdrop-filter:blur(8px)}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:30px;
+  background:rgba(5,12,34,.55);backdrop-filter:blur(6px);transition:opacity .3s}
+.overlay.hide{opacity:0;pointer-events:none}
+.overlay h2{font-size:26px}.overlay p{color:var(--mute);line-height:1.45;max-width:290px}
+.overlay .btn{max-width:260px;margin-top:6px}
+
+/* ---------- Qorbobo (bot) ---------- */
+.item{display:flex;gap:14px;align-items:center;padding:14px;margin-top:12px;border-radius:20px;background:var(--card);border:1px solid var(--card-b);cursor:pointer;
+  transition:transform .15s;animation:rise .55s both}
+.item:active{transform:scale(.97)}
+.item:nth-child(2){animation-delay:.07s}.item:nth-child(3){animation-delay:.14s}.item:nth-child(4){animation-delay:.21s}.item:nth-child(5){animation-delay:.28s}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+.ico{width:50px;height:50px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:26px;flex:none;animation:wob 3s ease-in-out infinite}
+@keyframes wob{50%{transform:rotate(-7deg) scale(1.06)}}
+.item b{display:block;font-size:16px}.item small{color:var(--mute);font-size:13px;line-height:1.35}
+.chev{margin-left:auto;color:var(--mute);font-size:20px}
+
+/* ---------- Navigatsiya ---------- */
+#nav{position:relative;height:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));padding:8px 10px env(safe-area-inset-bottom,0px);
+  background:rgba(7,16,42,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--card-b);display:flex;z-index:6}
+#nav button{flex:1;background:none;border:0;color:var(--mute);font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;position:relative;z-index:1;transition:color .25s}
+#nav button span{font-size:24px;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+#nav button.active{color:var(--gold)}#nav button.active span{transform:translateY(-3px) scale(1.18)}
+#pill{position:absolute;top:8px;left:10px;height:calc(var(--nav-h) - 16px);width:calc((100% - 20px)/4);border-radius:18px;background:rgba(255,200,61,.14);border:1px solid rgba(255,200,61,.35);transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="sky"><div class="moon"></div></div>
+<canvas id="snow"></canvas>
+<canvas id="confetti"></canvas>
+
+<div id="app">
+  <div id="panels">
+
+    <!-- 1. BOSH -->
+    <section class="panel active" id="panel-home">
+      <h1 id="hello">🎅 Salom!</h1>
+      <div class="sub">Qorbobo sizni kutib turibdi</div>
+
+      <div class="scene">
+        <div class="sleigh">
+          <svg viewBox="0 0 230 84" aria-hidden="true">
+            <defs>
+              <symbol id="deer" viewBox="0 0 60 50">
+                <ellipse cx="26" cy="30" rx="18" ry="9" fill="#8a5a2c"/>
+                <circle cx="48" cy="20" r="7" fill="#9a6633"/>
+                <path d="M47 13 l-4 -9 m4 9 l5 -8 m-9 3 l-4 0 m9 5" stroke="#d8b48a" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <circle cx="54" cy="21" r="2.6" fill="#ff3b4d"/>
+                <path d="M14 36 l-4 13 M22 38 l-2 11 M32 38 l3 11 M40 36 l6 12" stroke="#6b431f" stroke-width="3" stroke-linecap="round"/>
+              </symbol>
+            </defs>
+            <use href="#deer" x="2" y="14" width="64" height="54"/>
+            <use href="#deer" x="56" y="14" width="64" height="54"/>
+            <path d="M112 42 C122 40 128 44 136 48" stroke="#ffc83d" stroke-width="2" fill="none"/>
+            <path d="M132 46 q0 20 20 20 h54 q10 0 8-14 l-7-18 h-66 z" fill="#d63350"/>
+            <path d="M126 74 h86 q12 0 14 -12" stroke="#ffc83d" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <rect x="160" y="30" width="26" height="22" rx="8" fill="#e8384f"/>
+            <circle cx="173" cy="24" r="8.5" fill="#ffd9b8"/>
+            <path d="M164 22 l9 -15 l9 15 z" fill="#e8384f"/><circle cx="173" cy="7" r="3" fill="#fff"/>
+            <rect x="164" y="20" width="18" height="4" rx="2" fill="#fff"/>
+            <path d="M166 28 q7 10 14 0 z" fill="#fff"/>
+            <ellipse cx="200" cy="40" rx="11" ry="9" fill="#9b5a2a"/><path d="M196 32 l8 0" stroke="#ffc83d" stroke-width="2"/>
+          </svg>
+        </div>
+        <svg class="land" viewBox="0 0 400 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <path d="M0 150 Q70 112 150 140 T300 130 T400 140 V210 H0z" fill="#27508f"/>
+          <path d="M0 170 Q90 140 190 165 T400 160 V210 H0z" fill="#e9f1ff"/>
+          <g transform="translate(250 98)">
+            <rect x="0" y="22" width="74" height="52" fill="#a8483f"/>
+            <path d="M-8 24 L37 -6 L82 24z" fill="#e9f1ff"/>
+            <rect x="52" y="-6" width="10" height="20" fill="#7d352e"/>
+            <circle class="smoke" cx="57" cy="-10" r="5" fill="#cfe0ff"/><circle class="smoke" cx="57" cy="-10" r="5" fill="#cfe0ff"/><circle class="smoke" cx="57" cy="-10" r="5" fill="#cfe0ff"/>
+            <rect class="win" x="10" y="34" width="18" height="16" rx="2" fill="#ffd25a"/>
+            <rect class="win" x="46" y="34" width="18" height="16" rx="2" fill="#ffd25a"/>
+            <rect x="29" y="44" width="16" height="30" fill="#5a2a22"/>
+          </g>
+          <g transform="translate(70 76)">
+            <path d="M40 0 L10 52 H70z" fill="#1f7a58"/><path d="M40 28 L2 86 H78z" fill="#27996d"/><path d="M40 62 L-6 118 H86z" fill="#2fb682"/>
+            <rect x="35" y="116" width="10" height="14" fill="#6a452b"/>
+            <path d="M40 -8 l3 7 8 1 -6 5 2 8 -7 -4 -7 4 2 -8 -6 -5 8 -1z" fill="#ffd23d"><animate attributeName="opacity" values="1;.45;1" dur="1.6s" repeatCount="indefinite"/></path>
+            <g class="lights">
+              <circle cx="40" cy="30" r="3"/><circle cx="28" cy="46" r="3"/><circle cx="52" cy="48" r="3"/>
+              <circle cx="18" cy="70" r="3"/><circle cx="42" cy="72" r="3"/><circle cx="64" cy="70" r="3"/>
+              <circle cx="8" cy="98" r="3"/><circle cx="30" cy="96" r="3"/><circle cx="52" cy="98" r="3"/><circle cx="74" cy="96" r="3"/>
+            </g>
+          </g>
+          <g transform="translate(176 138)"><circle cx="0" cy="26" r="15" fill="#fff"/><circle cx="0" cy="6" r="11" fill="#fff"/><circle cx="-4" cy="3" r="1.6" fill="#222"/><circle cx="4" cy="3" r="1.6" fill="#222"/><path d="M0 7 l9 3 -9 1z" fill="#ff8a2b"/><rect x="-12" y="-9" width="24" height="3" fill="#d63350"/></g>
+        </svg>
+      </div>
+
+      <div class="card">
+        <div class="sub" style="margin:0 0 2px">⏳ Yangi yilgacha qoldi</div>
+        <div class="cd">
+          <div class="cell"><b id="cd-d">0</b><span>kun</span></div>
+          <div class="cell"><b id="cd-h">0</b><span>soat</span></div>
+          <div class="cell"><b id="cd-m">0</b><span>daqiqa</span></div>
+          <div class="cell"><b id="cd-s">0</b><span>soniya</span></div>
+        </div>
+        <div class="bar"><i id="cd-bar"></i></div>
+      </div>
+
+      <div class="card">
+        <span class="pill">🎅 Qorbobo topshirig'i</span>
+        <div class="task" id="task"></div>
+      </div>
+    </section>
+
+    <!-- 2. SOVG'A -->
+    <section class="panel" id="panel-gift">
+      <h1>🎁 Kunlik sovg'a</h1>
+      <div class="sub">Qutini bosing — Qorbobo sizga nimadir qoldirgan!</div>
+      <div class="gwrap" id="gwrap">
+        <div class="rays"></div>
+        <div class="box" id="box"><div class="lid"></div><div class="bbody"></div></div>
+      </div>
+      <div class="gcard card" id="gcard"></div>
+      <div class="sub" id="gstat" style="text-align:center;margin-top:14px"></div>
+    </section>
+
+    <!-- 3. O'YIN -->
+    <section class="panel" id="panel-game">
+      <canvas id="gcanvas"></canvas>
+      <div class="hud"><div id="g-score">🎁 0</div><div id="g-best">🏆 0</div><div id="g-lives">❤️❤️❤️</div></div>
+      <div class="overlay" id="g-over">
+        <div style="font-size:56px">🎅</div>
+        <h2 id="g-title">Sovg'a tutish</h2>
+        <p id="g-text">Barmog'ingizni suring: Qorbobo sovg'alarni tutsin. 🎁 +1, ⭐ +5, ko'mir 🪨 esa jonni oladi!</p>
+        <button class="btn" id="g-start">▶ Boshlash</button>
+        <button class="btn ghost" id="g-share" style="display:none">📤 Ulashish</button>
+      </div>
+    </section>
+
+    <!-- 4. BOT -->
+    <section class="panel" id="panel-bot">
+      <h1>🤖 Qorbobo boti</h1>
+      <div class="sub">Eng zo'r imkoniyatlar botning ichida</div>
+      <div id="links"></div>
+    </section>
+
+  </div>
+
+  <nav id="nav">
+    <div id="pill"></div>
+    <button class="active" data-t="home"><span>🏠</span>Bosh</button>
+    <button data-t="gift"><span>🎁</span>Sovg'a</button>
+    <button data-t="game"><span>🎮</span>O'yin</button>
+    <button data-t="bot"><span>🤖</span>Bot</button>
+  </nav>
+</div>
+
+<script>
+"use strict";
+/* ============ Telegram ============ */
+const tg = (window.Telegram && window.Telegram.WebApp) || null;
+const params = new URLSearchParams(location.search);
+const BOT = (params.get("bot") || "qorbobo_sovgasi_bot").replace("@", "");
+const CHANNEL = "https://t.me/Quvonch_mumin616";
+if (tg) {
+  try { tg.ready(); tg.expand(); } catch (e) {}
+  try { tg.setHeaderColor("#07102a"); tg.setBackgroundColor("#07102a"); } catch (e) {}
+  try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {}
+}
+const hap = (t = "light") => { try { tg && tg.HapticFeedback.impactOccurred(t); } catch (e) {} };
+const hapN = (t = "success") => { try { tg && tg.HapticFeedback.notificationOccurred(t); } catch (e) {} };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("qs_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("qs_" + k, JSON.stringify(v)); } catch (e) {} }
+};
+function openLink(url) {
+  if (tg && /^https:\/\/t\.me\//.test(url) && tg.openTelegramLink) tg.openTelegramLink(url);
+  else window.open(url, "_blank");
+}
+const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+document.getElementById("hello").textContent = "🎅 Salom, " + (user ? user.first_name : "do'st") + "!";
+
+/* ============ Navigatsiya ============ */
+const tabs = ["home", "gift", "game", "bot"];
+function go(t) {
+  const i = tabs.indexOf(t);
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + t));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b.dataset.t === t));
+  document.getElementById("pill").style.transform = "translateX(" + i * 100 + "%)";
+  if (t !== "game" && game.running) game.pause();
+  hap("light");
+}
+document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => go(b.dataset.t)));
+
+/* ============ Fon: yulduzlar va qor ============ */
+(function stars() {
+  const sky = document.getElementById("sky");
+  for (let i = 0; i < 45; i++) {
+    const s = document.createElement("i"); s.className = "star";
+    s.style.left = Math.random() * 100 + "%"; s.style.top = Math.random() * 45 + "%";
+    s.style.animationDelay = (Math.random() * 3) + "s"; s.style.animationDuration = (2 + Math.random() * 3) + "s";
+    sky.appendChild(s);
+  }
+})();
+(function snow() {
+  const c = document.getElementById("snow"), x = c.getContext("2d");
+  let w, h, dpr; const flakes = [];
+  const fit = () => { dpr = Math.min(window.devicePixelRatio || 1, 2); w = c.width = innerWidth * dpr; h = c.height = innerHeight * dpr; };
+  fit(); addEventListener("resize", fit);
+  for (let i = 0; i < 90; i++) flakes.push({ x: Math.random(), y: Math.random(), r: Math.random() * 2.6 + .8, v: Math.random() * .5 + .25, ph: Math.random() * 6.28 });
+  (function loop(t) {
+    x.clearRect(0, 0, w, h); x.fillStyle = "rgba(255,255,255,.85)";
+    for (const f of flakes) {
+      f.y += f.v * .0016 * 16; f.ph += .01;
+      if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); }
+      x.beginPath(); x.arc((f.x + Math.sin(f.ph) * .02) * w, f.y * h, f.r * dpr, 0, 6.283); x.fill();
+    }
+    requestAnimationFrame(loop);
+  })();
+})();
+
+/* ============ Hisoblagich (Toshkent vaqti, UTC+5) ============ */
+const TZ_MS = 5 * 3600 * 1000;
+const TASKS = ["Bugun bir do'stingizga «Rahmat» deb yozing.","Xonangizga Yangi yil bezagini osing.","Eski suratlaringizdan birini topib, kimgadir yuboring.","Bugun 3 ta yaxshi ish qiling.","Oilangiz bilan issiq choy ustida suhbatlashing.","Do'stingiz uchun kichik sovg'a g'oyasi o'ylab toping.","Telefondan 10 daqiqa uzoqroq turing.","Yangi yil uchun 3 ta maqsad yozing.","Qo'shningizga tabassum bilan salom bering.","Yangi yil dasturxoni uchun taomlar ro'yxatini tuzing.","Kimningdir kunini yaxshi qiladigan xabar yuboring.","Bugun yangi bir narsa o'rganing.","Kiyimlaringizdan muhtojlarga ajrating.","Do'stingizga Qorbobo testi havolasini yuboring.","Kitobdan 10 bet o'qing.","Bu yilning eng yaxshi 3 ta xotirasini yozing.","Ko'p gaplashmagan yaqiningizga qo'ng'iroq qiling.","Uyingizdagi bitta burchakni tartibga keltiring.","Yangi yil tabrigini o'z qo'lingiz bilan yozing.","Bugun 5000 qadam yuring.","Kichkintoylarga ertak aytib bering.","Sovg'alaringizni chiroyli o'rab qo'ying.","Bugun hech kimni tanqid qilmang.","Yaqinlaringizga sevimli taomini tayyorlab bering.","Do'stlaringiz bilan «Yashirin Qorbobo» o'yinini boshlang.","Yangi yil kechasi uchun dastur tuzing.","Bu yil uchun kimgadir minnatdorchilik bildiring.","Qorbobo uchun xat yozing: nimani xohlaysiz?","Bugun erta uxlang, ertaga kuch to'plang.","Eng yaxshi tabrik so'zlaringizni tayyorlang.","Yangi yil arafasi! Hammaga yaxshi tilaklar yuboring 🎄"];
+const el = id => document.getElementById(id);
+const last = {};
+function setNum(id, v) { const n = el(id); if (last[id] !== v) { n.textContent = v; n.classList.remove("tick"); void n.offsetWidth; n.classList.add("tick"); last[id] = v; } }
+function tick() {
+  const nowT = new Date(Date.now() + TZ_MS);           // Toshkent "devor soati" UTC maydonlarida
+  const y = nowT.getUTCFullYear(), mo = nowT.getUTCMonth(), d = nowT.getUTCDate();
+  if (mo === 0 && d === 1) {
+    ["d", "h", "m", "s"].forEach(k => setNum("cd-" + k, "🎉"));
+    el("cd-bar").style.width = "100%";
+    el("task").textContent = "YANGI YIL MUBORAK! Qorbobo sizga baxt va ko'p sovg'alar tilaydi 🎁";
+    return;
+  }
+  const target = Date.UTC(y + 1, 0, 1), now = nowT.getTime();
+  let diff = Math.max(0, target - now);
+  const days = Math.floor(diff / 864e5); diff %= 864e5;
+  const hh = Math.floor(diff / 36e5); diff %= 36e5;
+  const mm = Math.floor(diff / 6e4), ss = Math.floor((diff % 6e4) / 1e3);
+  setNum("cd-d", days); setNum("cd-h", String(hh).padStart(2, "0")); setNum("cd-m", String(mm).padStart(2, "0")); setNum("cd-s", String(ss).padStart(2, "0"));
+  const start = Date.UTC(y, 11, 1);
+  el("cd-bar").style.width = (now >= start ? Math.min(100, (now - start) / (target - start) * 100) : 0) + "%";
+  const idx = mo === 11 ? d - 1 : Math.floor(now / 864e5);
+  el("task").textContent = TASKS[idx % TASKS.length];
+}
+tick(); setInterval(tick, 1000);
+
+/* ============ Konfetti ============ */
+const conf = (function () {
+  const c = el("confetti"), x = c.getContext("2d"); let parts = [], run = false, w, h, dpr;
+  const fit = () => { dpr = Math.min(devicePixelRatio || 1, 2); w = c.width = innerWidth * dpr; h = c.height = innerHeight * dpr; };
+  fit(); addEventListener("resize", fit);
+  const cols = ["#ffc83d", "#f0505f", "#5ad7ff", "#2fbf8a", "#ffffff", "#ff8ad8"];
+  function burst(px, py, n = 90) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * 6.283, s = Math.random() * 9 + 3;
+      parts.push({ x: px * dpr, y: py * dpr, vx: Math.cos(a) * s * dpr, vy: (Math.sin(a) * s - 5) * dpr, r: (Math.random() * 6 + 4) * dpr,
+        c: cols[i % cols.length], rot: Math.random() * 6, vr: (Math.random() - .5) * .4, life: 1 });
+    }
+    if (!run) { run = true; requestAnimationFrame(step); }
+  }
+  function step() {
+    x.clearRect(0, 0, w, h);
+    parts = parts.filter(p => p.life > 0);
+    for (const p of parts) {
+      p.vy += .32 * dpr; p.x += p.vx; p.y += p.vy; p.vx *= .99; p.rot += p.vr; p.life -= .008;
+      x.save(); x.globalAlpha = Math.max(0, p.life); x.translate(p.x, p.y); x.rotate(p.rot); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore();
+    }
+    if (parts.length) requestAnimationFrame(step); else { run = false; x.clearRect(0, 0, w, h); }
+  }
+  return { burst };
+})();
+
+/* ============ Kunlik sovg'a ============ */
+const GIFTS = [
+  { e: "🧸", t: "Iliq quchoq", d: "Bugun yaqiningizni mahkam quchoqlang. Qorbobo bunga ruxsat beradi!", r: "oddiy" },
+  { e: "🍊", t: "Mandarin kayfiyati", d: "Bugun hamma narsa shirin va xushbo'y bo'ladi. Birini tozalab yeng!", r: "oddiy" },
+  { e: "☕", t: "Issiq choy vaqti", d: "10 daqiqa to'xtang, issiq choy iching va hech narsa haqida o'ylamang.", r: "oddiy" },
+  { e: "📚", t: "Kitob sovg'asi", d: "Bugun kitobdan kamida 10 bet o'qing — Yangi yilga bilimli kiring.", r: "oddiy" },
+  { e: "🎶", t: "Sevimli qo'shiq", d: "Eng yaxshi ko'rgan qo'shig'ingizni qo'yib, bir o'zingizga raqs tushing.", r: "oddiy" },
+  { e: "💌", t: "Iliq xabar", d: "Bir kishiga «Sen men uchun muhimsan» deb yozing. Kunini yaxshi qilasiz.", r: "oddiy" },
+  { e: "🍪", t: "Shirinlik chiptasi", d: "Bugun o'zingizni shirinlik bilan erkalashga to'liq haqlisiz.", r: "oddiy" },
+  { e: "🧣", t: "Issiq sharf", d: "Sovuq kunlarda yoningizdagilar ham sizga o'xshab issiq bo'lsin: kimgadir yordam bering.", r: "oddiy" },
+  { e: "🕯", t: "Tinch kech", d: "Bugun kechqurun telefonni erta qo'yib, tinch dam oling.", r: "oddiy" },
+  { e: "🌟", t: "Orzu yulduzi", d: "Yangi yilga bitta orzu tiling va uni daftaringizga yozib qo'ying. Qorbobo eshitdi!", r: "noyob" },
+  { e: "🎟", t: "Maqtov chiptasi", d: "Bugun o'zingizni 3 ta narsa uchun maqtang. Siz buni uddaladingiz!", r: "noyob" },
+  { e: "🦌", t: "Rudolf yordami", d: "Bugun yo'lingiz ochiq: kechikkan ishingizni boshlash uchun eng yaxshi kun.", r: "noyob" },
+  { e: "🔮", t: "Qorbobo bashorati", d: "Yaqin kunlarda kutilmagan yaxshi xabar eshitasiz. Telefoningizni kuzating!", r: "noyob" },
+  { e: "❄️", t: "Birinchi qor", d: "Derazadan tashqariga qarang: har bir qor parchasi noyob — siz ham shunday.", r: "noyob" },
+  { e: "👑", t: "Oltin tilak", d: "Yangi yilda siz xohlagan hamma narsa 12 oyga bo'linib, bittadan ro'yobga chiqsin!", r: "oltin" },
+  { e: "🏆", t: "Yilning qahramoni", d: "Bu yil ko'p narsaga chidadingiz. Qorbobo sizga oltin kubok topshiradi!", r: "oltin" }
+];
+const RW = { oddiy: 70, noyob: 25, oltin: 5 };
+function pickGift() {
+  const roll = Math.random() * 100, rar = roll < RW.oltin ? "oltin" : roll < RW.oltin + RW.noyob ? "noyob" : "oddiy";
+  const pool = GIFTS.filter(g => g.r === rar); return pool[Math.floor(Math.random() * pool.length)];
+}
+const todayKey = () => new Date(Date.now() + TZ_MS).toISOString().slice(0, 10);
+function showGift(g, fresh) {
+  const gc = el("gcard");
+  gc.innerHTML = '<span class="pill r r-' + g.r + '">' + g.r.toUpperCase() + '</span><span class="em">' + g.e + '</span><h2>' + g.t + '</h2><p>' + g.d + '</p>' +
+    '<button class="btn" id="gshare" style="margin-top:14px">📤 Do\'stga ulashish</button>';
+  requestAnimationFrame(() => gc.classList.add("show"));
+  el("gwrap").classList.add("opened"); el("box").classList.add("opened");
+  el("box").parentElement.classList.add("opened");
+  el("gshare").onclick = () => openLink("https://t.me/share/url?url=" + encodeURIComponent("https://t.me/" + BOT) +
+    "&text=" + encodeURIComponent("🎁 Qorbobo menga \"" + g.t + "\" sovg'a qildi! " + g.d));
+  el("gstat").textContent = "🎒 Yig'ilgan sovg'alar: " + store.get("collected", 0) + "  •  Ertaga yangi sovg'a keladi 🎅";
+  if (fresh) { const r = el("gwrap").getBoundingClientRect(); conf.burst(r.left + r.width / 2, r.top + r.height / 2, g.r === "oltin" ? 200 : 110); hapN("success"); }
+}
+(function initGift() {
+  const box = el("box"), saved = store.get("gift", null);
+  if (saved && saved.day === todayKey()) { box.classList.add("opened"); showGift(saved.g, false); return; }
+  el("gstat").textContent = "🎒 Yig'ilgan sovg'alar: " + store.get("collected", 0);
+  let busy = false;
+  box.addEventListener("click", () => {
+    if (busy || box.classList.contains("opened")) return; busy = true; hap("medium");
+    box.classList.add("shake");
+    setTimeout(() => {
+      box.classList.remove("shake"); const g = pickGift();
+      store.set("gift", { day: todayKey(), g }); store.set("collected", store.get("collected", 0) + 1);
+      box.classList.add("opened"); showGift(g, true);
+    }, 650);
+  });
+})();
+
+/* ============ O'yin: Sovg'a tutish ============ */
+const game = (function () {
+  const c = el("gcanvas"), x = c.getContext("2d"), over = el("g-over");
+  let W, H, dpr, px, targetX, items = [], parts = [], score = 0, lives = 3, t0 = 0, spawn = 0, speed = 1, running = false, shake = 0, raf = 0, best = store.get("best", 0);
+  el("g-best").textContent = "🏆 " + best;
+  const fit = () => { dpr = Math.min(devicePixelRatio || 1, 2); const r = c.getBoundingClientRect(); W = r.width; H = r.height; c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); if (px === undefined) px = targetX = W / 2; };
+  addEventListener("resize", fit);
+  const move = e => { const r = c.getBoundingClientRect(); targetX = Math.max(34, Math.min(W - 34, (e.touches ? e.touches[0].clientX : e.clientX) - r.left)); };
+  c.addEventListener("pointermove", move); c.addEventListener("pointerdown", move);
+  addEventListener("keydown", e => { if (e.key === "ArrowLeft") targetX -= 50; if (e.key === "ArrowRight") targetX += 50; });
+  const KINDS = [{ e: "🎁", p: 1, w: 62, good: true }, { e: "⭐", p: 5, w: 10, good: true }, { e: "🪨", p: 0, w: 28, good: false }];
+  function spawnItem() {
+    let r = Math.random() * 100, k = KINDS[0];
+    for (const kk of KINDS) { if ((r -= kk.w) < 0) { k = kk; break; } }
+    items.push({ x: 30 + Math.random() * (W - 60), y: -30, vy: (2.2 + Math.random() * 1.4) * speed, rot: 0, vr: (Math.random() - .5) * .08, k });
+  }
+  function sparks(sx, sy, col) { for (let i = 0; i < 12; i++) { const a = Math.random() * 6.28, s = Math.random() * 3 + 1; parts.push({ x: sx, y: sy, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1.5, l: 1, c: col }); } }
+  function hud() { el("g-score").textContent = "🎁 " + score; el("g-lives").textContent = "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(3 - Math.max(0, lives)); el("g-best").textContent = "🏆 " + best; }
+  function drawSanta(t) {
+    const y = H - 96, bob = Math.sin(t / 160) * 2;
+    x.save(); x.translate(px, y + bob);
+    x.font = "54px serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("🎅", 0, 0);
+    x.fillStyle = "#c92c44"; x.beginPath(); x.moveTo(-36, 22); x.lineTo(36, 22); x.lineTo(28, 52); x.lineTo(-28, 52); x.closePath(); x.fill();
+    x.fillStyle = "#ffd75a"; x.fillRect(-36, 20, 72, 6);
+    x.fillStyle = "rgba(255,255,255,.35)"; x.fillRect(-4, 26, 8, 26);
+    x.restore();
+  }
+  function loop(t) {
+    if (!running) return;
+    const dt = Math.min(32, t - t0); t0 = t;
+    speed = 1 + score / 45;
+    spawn -= dt; if (spawn <= 0) { spawnItem(); spawn = Math.max(260, 720 - score * 6); }
+    px += (targetX - px) * .22;
+    x.save(); if (shake > 0) { x.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= .85; if (shake < .5) shake = 0; }
+    x.clearRect(-20, -20, W + 40, H + 40);
+    // yer
+    const g = x.createLinearGradient(0, H - 46, 0, H); g.addColorStop(0, "#f1f6ff"); g.addColorStop(1, "#bcd0f0"); x.fillStyle = g;
+    x.beginPath(); x.moveTo(0, H); x.lineTo(0, H - 30); for (let i = 0; i <= W; i += 30) x.lineTo(i, H - 30 - Math.sin(i / 55) * 8); x.lineTo(W, H); x.closePath(); x.fill();
+    x.textAlign = "center"; x.textBaseline = "middle";
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i]; it.y += it.vy * dt / 16; it.rot += it.vr;
+      x.save(); x.translate(it.x, it.y); x.rotate(it.rot); x.font = "36px serif"; x.fillText(it.k.e, 0, 0); x.restore();
+      const hitY = H - 96 - 4 + 22;
+      if (it.y > H - 150 && it.y < hitY + 24 && Math.abs(it.x - px) < 44) {
+        items.splice(i, 1);
+        if (it.k.good) { score += it.k.p; sparks(it.x, it.y, it.k.p > 1 ? "#ffd23d" : "#ff8ad8"); hap("light"); }
+        else { lives--; shake = 14; sparks(it.x, it.y, "#9aa6b8"); hapN("error"); if (lives <= 0) { hud(); return end(); } }
+        hud();
+      } else if (it.y > H + 30) items.splice(i, 1);
+    }
+    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.x += p.vx; p.y += p.vy; p.vy += .12; p.l -= .03; if (p.l <= 0) { parts.splice(i, 1); continue; } x.globalAlpha = p.l; x.fillStyle = p.c; x.beginPath(); x.arc(p.x, p.y, 3, 0, 6.28); x.fill(); x.globalAlpha = 1; }
+    drawSanta(t);
+    x.restore();
+    raf = requestAnimationFrame(loop);
+  }
+  function start() {
+    fit(); items = []; parts = []; score = 0; lives = 3; speed = 1; spawn = 300; px = targetX = W / 2; hud();
+    over.classList.add("hide"); running = true; t0 = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); hap("medium");
+  }
+  function end() {
+    running = false; const nb = score > best; if (nb) { best = score; store.set("best", best); }
+    el("g-title").textContent = nb ? "🏆 Yangi rekord!" : "O'yin tugadi";
+    el("g-text").textContent = "Natija: " + score + " ball" + (nb ? "" : "  •  Rekord: " + best) + ". Qorbobo sizga ishonadi — yana urinib ko'ring!";
+    el("g-start").textContent = "🔄 Qayta o'ynash"; el("g-share").style.display = "block";
+    over.classList.remove("hide"); hapN(nb ? "success" : "warning"); if (nb) conf.burst(innerWidth / 2, innerHeight / 3, 120); hud();
+  }
+  function pause() { running = false; cancelAnimationFrame(raf); el("g-title").textContent = "Pauza"; el("g-start").textContent = "▶ Davom etish"; over.classList.remove("hide"); resumeMode = true; }
+  let resumeMode = false;
+  el("g-start").addEventListener("click", () => { if (resumeMode) { resumeMode = false; over.classList.add("hide"); running = true; t0 = performance.now(); raf = requestAnimationFrame(loop); } else start(); });
+  el("g-share").addEventListener("click", () => openLink("https://t.me/share/url?url=" + encodeURIComponent("https://t.me/" + BOT) +
+    "&text=" + encodeURIComponent("🎅 Qorbobo o'yinida " + score + " ball to'pladim! Sen mendan oshib ketasanmi? 🎁")));
+  new ResizeObserver(fit).observe(c); setTimeout(fit, 50);
+  return { get running() { return running; }, pause };
+})();
+
+/* ============ Bot bo'limi ============ */
+(function links() {
+  const L = [
+    { i: "🎄", c: "#d63350", t: "Do'sting seni qanchalik biladi?", d: "O'z savollaringni yoz, havolani do'stlarga yubor, sertifikat ol.", u: "https://t.me/" + BOT + "?start=create" },
+    { i: "🎅", c: "#2fbf8a", t: "Yashirin Qorbobo", d: "Botni guruhga qo'sh va /qorbobo yoz — sovg'a qur'asi tayyor.", u: "https://t.me/" + BOT + "?startgroup=true" },
+    { i: "🔔", c: "#e29a1b", t: "Kunlik eslatma", d: "Har kuni 09:00 da Yangi yilgacha qolgan kunlar va topshiriq.", u: "https://t.me/" + BOT + "?start=kun" },
+    { i: "📢", c: "#2a8be0", t: "Kanalimiz", d: "Yangiliklar va yangi o'yinlar shu yerda.", u: CHANNEL }
+  ];
+  el("links").innerHTML = L.map((l, k) => '<div class="item" data-k="' + k + '"><div class="ico" style="background:' + l.c + '">' + l.i + '</div><div><b>' + l.t + '</b><small>' + l.d + '</small></div><div class="chev">›</div></div>').join("");
+  el("links").addEventListener("click", e => { const it = e.target.closest(".item"); if (it) { hap("light"); openLink(L[+it.dataset.k].u); } });
+})();
+</script>
+</body>
+</html>
